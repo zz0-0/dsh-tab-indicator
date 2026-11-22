@@ -94,54 +94,11 @@ systemctl --user restart dsh-web
 - 页面标题由 React（`DocumentTitle`）管理。应用重写标题后，`MutationObserver`
   会重新应用 `(N)` / `✓` 装饰。
 - favicon 在状态变化之间是刻意静态的；见
-  [为什么 favicon 是静态的](#为什么-favicon-是静态的)。
+  [为什么 favicon 是静态的](ARCHITECTURE.md#why-the-favicon-is-static)。
 
-## 为什么 favicon 是静态的
+## 为什么 favicon 是静态的，以及它怎么工作
 
-图标只在运行数量或运行/完成状态变化时重绘，状态不变时不会播放动画。
-
-Chrome 会把每次 `<link rel="icon">` 的 href 变化当作一次新的 favicon 加载。它
-自己的加载指示器——包括书签栏上的那个——会为每次加载重新开始，所以连续的 favicon
-动画会让书签图标不断闪烁。Chrome 没有原生动画 favicon（GIF 只显示第一帧，
-SVG/CSS 动画会被忽略），因此无法在避免这种重新加载的同时做动画。静态徽章是刻意
-的取舍。
-
-## 工作原理
-
-本插件是一个 DSH bundle：`package.json` 声明
-`dsh.bundle.patch = ./cordis.patch.yml`，该 patch 把 `dsh-tab-indicator` 条目
-插入 web profile。它分为两部分：
-
-| 部分 | 文件 | 作用 |
-|---|---|---|
-| Host | `lib/index.js` | 跟踪运行中的根级 agent，发布 SSE 快照，提供 `GET /dsh-tab-indicator/events` 与 `GET /dsh-tab-indicator/client.js`，并把客户端脚本注入首页。 |
-| 浏览器侧 | `client.js` | 注入 DSH 首页。消费 SSE，装饰标题，并在页面原始 favicon 上绘制静态的数量/对勾徽章。 |
-
-SSE 快照很小：
-
-```
-GET /dsh-tab-indicator/events   text/event-stream
-data: {"type":"state","running":1,"waiting":0,"sessions":["…"],"at":…}
-```
-
-- `ctx.agents.roots()` 为插件加载时已经在运行的 agent 提供初始快照。
-- `agent/status`（`idle` / `running`）与 `agent/disposed` 保持其更新。
-- 每 2 秒与 `ctx.agents.roots()` 对账一次，修复插件重载时错过的状态转换，并移除
-  已经不再运行的会话。
-- `connection.requestRejection` 使用与 Web API 其余部分相同的浏览器 cookie 保护
-  该流。
-- `ctx.webServer.tapIndex` 注入
-  `<script defer src="/dsh-tab-indicator/client.js?v=1">`。
-
-浏览器侧（`client.js`）消费该流、装饰标题，并在 64×64 画布上把数量/对勾徽章绘制
-到页面原始 favicon 上。只有数量或状态变化时才重绘。
-
-浏览器侧还会观察 DSH 等待人回答时挂载的两种阻塞式卡片（`data-question-key`
-问答框、`data-approval-key` 审批框），以及侧栏里标记为
-`data-state="warning"` 的会话行。Host 在 SSE 快照里增加 `waiting` 计数：
-定时问答来自 `userQuestions` 投影，阻塞问答和审批按其 waterfall 生命周期计数。
-本地侧栏信号覆盖「等待中的会话不是当前打开会话」的情况，Host 信号覆盖所有根
-会话。
+静态 favicon 的取舍、host/browser 两半、SSE 快照和 waiting 标记见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 隐私
 
@@ -159,7 +116,7 @@ data: {"type":"state","running":1,"waiting":0,"sessions":["…"],"at":…}
 - **favicon 没有恢复正常** — 刷新页面。书签图标可能因为浏览器缓存而滞后于标签页
   图标。
 - **没有动画** — 这是刻意的，见
-  [为什么 favicon 是静态的](#为什么-favicon-是静态的)。
+  [为什么 favicon 是静态的](ARCHITECTURE.md#why-the-favicon-is-static)。
 - **徽章显示 `9+`** — 同时运行的根级会话超过九个。
 
 ## 开发
@@ -231,7 +188,7 @@ node --test test/browser.test.mjs
   `img-src` 必须允许 `data:`（当前 Web 首页没有 CSP）。
 - 浏览器完全关闭时无法显示任何内容，这是定义使然。
 - favicon 在状态变化之间是静态的；见
-  [为什么 favicon 是静态的](#为什么-favicon-是静态的)。
+  [为什么 favicon 是静态的](ARCHITECTURE.md#why-the-favicon-is-static)。
 
 ## 许可证
 

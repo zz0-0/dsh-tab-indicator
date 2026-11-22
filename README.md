@@ -9,7 +9,7 @@ any other tab whether work is still running — or stuck on you.
 
 ![Running and done tabs](screenshot.png)
 
-More state shots: [preview.png](docs/preview.png), [running.png](docs/running.png), [done.png](docs/done.png).
+More state shots: [preview.png](preview.png), [running.png](running.png), [done.png](done.png).
 
 ## Features
 
@@ -114,60 +114,9 @@ systemctl --user restart dsh-web
 - The favicon is intentionally static between state changes; see
   [Why the favicon is static](#why-the-favicon-is-static).
 
-## Why the favicon is static
+## Why the favicon is static, and how it works
 
-The icon is repainted only when the running count or the running/done state
-changes. It is intentionally not animated between those changes.
-
-Chrome treats every `<link rel="icon">` href change as a fresh favicon load. Its
-own loading indicator — including the one on the bookmark bar — restarts for
-each load, so a continuously animated favicon makes the bookmark icon churn.
-Chrome has no native animated favicon (GIF favicons show the first frame only,
-and SVG/CSS animation is ignored), so there is no way to animate the icon
-without that reload behavior. A static badge is the deliberate trade-off.
-
-## How it works
-
-The plugin is a DSH bundle: `package.json` declares
-`dsh.bundle.patch = ./cordis.patch.yml`, and that patch inserts the
-`dsh-tab-indicator` entry into the web profile. It has two halves:
-
-| Half | File | Role |
-|---|---|---|
-| Host | `lib/index.js` | Tracks running root agents, publishes the SSE snapshot, serves `GET /dsh-tab-indicator/events` and `GET /dsh-tab-indicator/client.js`, and injects the client into the index page. |
-| Browser | `client.js` | Injected into the DSH index page. Consumes SSE, decorates the title, and paints the static count/check badge over the page's favicon. |
-
-The SSE snapshot is small:
-
-```
-GET /dsh-tab-indicator/events   text/event-stream
-data: {"type":"state","running":1,"waiting":0,"sessions":["…"],"at":…}
-```
-
-- `ctx.agents.roots()` seeds the snapshot for agents that are already running
-  when the plugin loads.
-- `agent/status` (`idle` / `running`) and `agent/disposed` keep it current.
-- A 2-second reconciliation against `ctx.agents.roots()` repairs a transition
-  missed across a plugin reload and removes a session whose agent is no longer
-  running.
-- `connection.requestRejection` guards the stream with the same browser cookie
-  used by the rest of the Web API.
-- `ctx.webServer.tapIndex` inserts
-  `<script defer src="/dsh-tab-indicator/client.js?v=1">`.
-
-The browser half (`client.js`) consumes the stream, decorates the title, and
-paints a count/check badge on a 64×64 canvas over the page's original favicon.
-It repaints only when the count or state changes.
-
-The browser half also watches the document for the two blocking composers DSH
-mounts while it waits for a human (`data-question-key` for the
-`ask_user_question` card, `data-approval-key` for an approval), and for any
-Session row marked with `data-state="warning"` in the sidebar. The host adds a
-`waiting` count to the SSE snapshot: timed questions come from the
-`userQuestions` projection, blocking questions and approvals from their
-waterfall lifetime. The local sidebar signal covers the case where the waiting
-conversation is not the one currently open; the host signal covers every root
-Session.
+The static-favicon trade-off, the host/browser split, the SSE snapshot, and the waiting marker: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Privacy
 
@@ -221,6 +170,7 @@ systemctl --user restart dsh-web
 | `test/host.test.mjs` | Node tests for the host half |
 | `test/browser.test.mjs` | Chromium test for title/favicon/done/waiting behavior |
 | `screenshot.png` | README screenshot |
+| `preview.png` / `running.png` / `done.png` | state shots |
 
 ### UI integration
 
