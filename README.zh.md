@@ -7,7 +7,7 @@ Web 插件：把 agent 的运行/完成状态放到浏览器标签页上，并�
 问答框或审批框，这样切到其他标签页时也能看到工作是否还在进行——或者是否卡在
 你这里。
 
-![运行与完成状态](screenshot.png)
+![运行与完成状态](assets/screenshot.png)
 
 ## 功能
 
@@ -146,7 +146,7 @@ systemctl --user restart dsh-web
 | `client.js` | 浏览器侧：标题数量/对勾/问号、静态 favicon 徽章、等待/完成状态 |
 | `test/host.test.mjs` | Host 侧的 Node 测试 |
 | `test/browser.test.mjs` | 标题/favicon/完成/等待行为的 Chromium 测试 |
-| `screenshot.png` | README 截图 |
+| `assets/screenshot.png` | README 截图 |
 
 ### UI 集成
 

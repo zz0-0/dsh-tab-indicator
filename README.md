@@ -7,9 +7,9 @@ plugin that puts the agent's running/done state on the browser tab and flags a
 question or approval card that is waiting for your answer, so you can see from
 any other tab whether work is still running — or stuck on you.
 
-![Running and done tabs](screenshot.png)
+![Running and done tabs](assets/screenshot.png)
 
-More state shots: [preview.png](preview.png), [running.png](running.png), [done.png](done.png).
+More state shots: [preview.png](assets/preview.png), [running.png](assets/running.png), [done.png](assets/done.png).
 
 ## Features
 
@@ -169,8 +169,8 @@ systemctl --user restart dsh-web
 | `client.js` | Browser: title count/check/question mark, static favicon badge, waiting/done state |
 | `test/host.test.mjs` | Node tests for the host half |
 | `test/browser.test.mjs` | Chromium test for title/favicon/done/waiting behavior |
-| `screenshot.png` | README screenshot |
-| `preview.png` / `running.png` / `done.png` | state shots |
+| `assets/screenshot.png` | README screenshot |
+| `assets/preview.png` / `assets/running.png` / `assets/done.png` | state shots |
 
 ### UI integration
 
