@@ -12,10 +12,15 @@
 
 ## 块
 
-| Half | File | Role |
+| 块 | 文件 | 做什么 |
 |---|---|---|
 | Host | `lib/index.js` | 跟踪 root agents、发 SSE 快照、提供 `GET /dsh-tab-indicator/events` 和 `GET /dsh-tab-indicator/client.js`、注入 client |
 | Browser | `client.js` | 注入 DSH 首页；消费 SSE、改标题、在 64×64 canvas 上画 count/check 徽章 |
+| 载体 | `AGENTS.md`、`ARCHITECTURE.md`、`README.md`、`README.zh.md`、`LICENSE` | 人读入口与架构卡片 |
+| 构建 | `package.json`、`cordis.patch.yml` | 包声明 / bundle patch |
+| 资产 | `assets/` | README 截图 |
+| 测试 | `test/` | host / client 测试 |
+| 文档 | `docs/` | 架构视图 / 文档 |
 
 Bundle：`package.json` 的 `dsh.bundle.patch = ./cordis.patch.yml` 把 `dsh-tab-indicator` 插进 web profile。
 
