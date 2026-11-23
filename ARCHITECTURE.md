@@ -45,6 +45,13 @@ Chrome has no native animated favicon (GIF favicons show the first frame only,
 and SVG/CSS animation is ignored), so there is no way to animate the icon
 without that reload behavior. A static badge is the deliberate trade-off.
 
+## 接口
+
+- Host → 浏览器：`GET /dsh-tab-indicator/events`（SSE 全量快照）、`GET /dsh-tab-indicator/client.js`（注入脚本）。
+- 事件：`ctx.agents.roots()`、`agent/status`、`agent/disposed`；2 秒 reconciliation 补漏。
+- DOM 信号：`data-question-key`、`data-approval-key`、侧栏 `data-state="warning"`（waiting 计数）。
+- 注入：`ctx.webServer.tapIndex` 插 `<script defer src="/dsh-tab-indicator/client.js?v=1">`。
+
 ## 边界
 
 - 只跟踪 **turn-level**：超出 turn 的后台 job 不算。
