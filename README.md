@@ -218,9 +218,3 @@ Generated test artifacts land in `test/out/` and are git-ignored.
 ## License
 
 [MIT](LICENSE)
-
-## 文档
-
-| 文档 | 回答什么 |
-|---|---|
-| [arch.md](docs/arch.md) |  |
