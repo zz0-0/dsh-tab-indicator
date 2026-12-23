@@ -44,7 +44,7 @@ function createContext({ roots = [], rejection } = {}) {
       roots: () => roots,
     },
     sessionProjections: {
-      snapshot(session) {
+      getProjections(session) {
         return { asOfSeq: 0, values: { userQuestions: { active: views.get(session.id) ?? [], settled: [] } } }
       },
       onChanged(fn) {
