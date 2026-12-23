@@ -31,8 +31,8 @@ Web 插件：把 agent 的运行/完成状态放到浏览器标签页上，并�
 
 ## 环境要求
 
-- **DSH 0.2.x**（0.2.1 与 0.2.2 线），并启用 Web profile。已在 `0.2.2-rc.1`
-  上测试；`engines.dsh = ">=0.2.1-0 <0.3.0-0"`。
+- **DSH 0.4.0-alpha.1**，并启用 Web profile；
+  `engines.dsh = "^0.4.0-alpha.1"`。
 - 开发与测试使用 Node.js `^22.19.0 || >=24.0.0`（DSH 的要求）。
 - 不需要 DeepSeek API Key：插件不访问任何外部服务。
 

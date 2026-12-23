@@ -13,7 +13,7 @@
   "homepage": "https://github.com/zz0-0/dsh-tab-indicator#readme",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-0 <0.3.0-0"
+    "dsh": "^0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {

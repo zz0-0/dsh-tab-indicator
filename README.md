@@ -40,8 +40,8 @@ More state shots: [preview.png](assets/preview.png), [running.png](assets/runnin
 
 ## Requirements
 
-- **DSH 0.2.x** (0.2.1 and 0.2.2 lines) with the web profile. Tested with
-  `0.2.2-rc.1`; `engines.dsh = ">=0.2.1-0 <0.3.0-0"`.
+- **DSH 0.4.0-alpha.1** with the web profile;
+  `engines.dsh = "^0.4.0-alpha.1"`.
 - For development and tests, Node.js `^22.19.0 || >=24.0.0` (the DSH
   requirement).
 - No DeepSeek API key: the plugin never calls an external service.
