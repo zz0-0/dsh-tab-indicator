@@ -31,10 +31,10 @@ GET /dsh-tab-indicator/events   text/event-stream
 data: {"type":"state","running":1,"waiting":0,"sessions":["…"],"at":…}
 ```
 
-- `ctx.agents.roots()` 给已经运行的 agent 播种。
+- `ctx.agents.list()` 给已经运行的 agent 播种。
 - `agent/status`（`idle` / `running`）和 `agent/disposed` 保持当前。
-- 2 秒对 `ctx.agents.roots()` 的核对修补漏掉的转换，移除已不在运行的 session。
-- `connection.requestRejection` 用 Web API 同一套 browser cookie 守流。
+- 2 秒对 `ctx.agents.list()` 的核对修补漏掉的转换，移除已不在运行的 session。
+- SSE 与 client 脚本路由显式声明 `auth: 'required'`，由 0.4 的 `webServer` 路由层校验浏览器凭据。
 - `ctx.webServer.tapIndex` 插入 `<script defer src="/dsh-tab-indicator/client.js?v=1">`。
 
 ## 等待回答
@@ -53,7 +53,7 @@ without that reload behavior. A static badge is the deliberate trade-off.
 ## 接口
 
 - Host → 浏览器：`GET /dsh-tab-indicator/events`（SSE 全量快照）、`GET /dsh-tab-indicator/client.js`（注入脚本）。
-- 事件：`ctx.agents.roots()`、`agent/status`、`agent/disposed`；2 秒 reconciliation 补漏。
+- 事件：`ctx.agents.list()`、`agent/status`、`agent/disposed`；2 秒 reconciliation 补漏。
 - DOM 信号：`data-question-key`、`data-approval-key`、侧栏 `data-state="warning"`（waiting 计数）。
 - 注入：`ctx.webServer.tapIndex` 插 `<script defer src="/dsh-tab-indicator/client.js?v=1">`。
 

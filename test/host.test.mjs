@@ -31,7 +31,7 @@ class MockResponse extends EventEmitter {
   }
 }
 
-function createContext({ roots = [], rejection } = {}) {
+function createContext({ roots = [] } = {}) {
   const routes = new Map()
   const taps = []
   const listeners = new Map()
@@ -41,7 +41,7 @@ function createContext({ roots = [], rejection } = {}) {
 
   const ctx = {
     agents: {
-      roots: () => roots,
+      list: () => roots,
     },
     sessionProjections: {
       getProjections(session) {
@@ -68,11 +68,8 @@ function createContext({ roots = [], rejection } = {}) {
       else listeners.set(name, [fn])
       return () => {}
     },
-    get(name) {
-      if (name !== 'connection') return undefined
-      return {
-        requestRejection: rejection || (() => undefined),
-      }
+    get() {
+      return undefined
     },
     effect(fn) {
       disposers.push(fn())
@@ -223,13 +220,11 @@ test('disposal removes a running agent from the snapshot', () => {
   assert.equal(stateFrames(response).at(-1).running, 0)
 })
 
-test('honors the connection trust rejection', () => {
-  const { ctx, routes } = createContext({ rejection: () => 401 })
+test('registers exact routes with required auth', () => {
+  const { ctx, routes } = createContext()
   apply(ctx)
-
-  const response = openStream(routes)
-  assert.equal(response.status, 401)
-  assert.equal(response.chunks.join(''), 'forbidden\n')
+  assert.equal(routes.get('/dsh-tab-indicator/events').auth, 'required')
+  assert.equal(routes.get('/dsh-tab-indicator/client.js').auth, 'required')
 })
 
 test('injects the client script once', () => {
